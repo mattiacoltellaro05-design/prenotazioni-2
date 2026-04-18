@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>App Prenotazioni Tavoli</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2rem);
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+
+      --color-bg: #f7f6f2;
+      --color-surface: #fbfbf9;
+      --color-surface-2: #f1efe9;
+      --color-border: #d6d1c8;
+      --color-divider: #e2ddd5;
+      --color-text: #26231d;
+      --color-text-muted: #6f6b63;
+      --color-text-faint: #9f9a91;
+      --color-primary: #01696f;
+      --color-primary-hover: #0c4e54;
+      --color-primary-soft: #dcebea;
+      --color-warning: #964219;
+      --color-error: #a12c7b;
+      --color-success: #437a22;
+      --color-danger: #b03a48;
+      --radius-sm: 0.5rem;
+      --radius-md: 0.85rem;
+      --radius-lg: 1.2rem;
+      --radius-xl: 1.5rem;
+      --radius-full: 9999px;
+      --shadow-sm: 0 2px 10px rgba(31, 27, 18, 0.06);
+      --shadow-md: 0 12px 28px rgba(31, 27, 18, 0.1);
+      --font-body: 'Satoshi', 'Inter', sans-serif;
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --topbar-h: 72px;
+      --toolbar-h: 174px;
+    }
+
+    [data-theme="dark"] {
+      --color-bg: #161513;
+      --color-surface: #1d1b18;
+      --color-surface-2: #25231f;
+      --color-border: #3b3833;
+      --color-divider: #302d29;
+      --color-text: #ece7df;
+      --color-text-muted: #b6b0a7;
+      --color-text-faint: #888279;
+      --color-primary: #52a0aa;
+      --color-primary-hover: #6eb2bb;
+      --color-primary-soft: #223538;
+      --color-warning: #c97849;
+      --color-error: #d05caa;
+      --color-success: #7db15c;
+      --color-danger: #d96a79;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button {
+      border: none;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 0.95rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent);
+    }
+
+    .app-shell {
+      min-height: 100dvh;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--color-divider);
+      padding: max(env(safe-area-inset-top), 0px) var(--space-4) var(--space-3);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      min-height: var(--topbar-h);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-size: var(--text-lg);
+      line-height: 1.05;
+    }
+
+    .brand-copy p {
+      margin: 0.2rem 0 0;
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .icon-btn, .chip-btn, .primary-btn, .secondary-btn, .danger-btn {
+      min-height: 44px;
+      border-radius: var(--radius-full);
+      transition: transform var(--transition), background var(--transition), color var(--transition), border-color var(--transition);
+    }
+
+    .icon-btn {
+      width: 44px;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      display: grid;
+      place-items: center;
+    }
+
+    .chip-btn, .primary-btn, .secondary-btn, .danger-btn {
+      padding: 0 1rem;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .chip-btn { border: 1px solid var(--color-border); background: var(--color-surface); }
+    .primary-btn { background: var(--color-primary); color: #fff; }
+    .secondary-btn { background: var(--color-surface-2); border: 1px solid var(--color-border); }
+    .danger-btn { background: color-mix(in srgb, var(--color-danger) 15%, var(--color-surface)); color: var(--color-danger); border: 1px solid color-mix(in srgb, var(--color-danger) 28%, var(--color-border)); }
+
+    .toolbar {
+      position: sticky;
+      top: calc(max(env(safe-area-inset-top), 0px) + var(--topbar-h));
+      z-index: 30;
+      background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--color-divider);
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .toolbar-inner {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .date-wrap {
+      flex: 1 1 180px;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .label {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .zone-tabs {
+      display: inline-grid;
+      grid-template-columns: repeat(2, 1fr);
+      width: 100%;
+      background: var(--color-surface-2);
+      padding: 4px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+    }
+
+    .zone-tab {
+      min-height: 44px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--color-text-muted);
+    }
+
+    .zone-tab.active {
+      background: var(--color-primary);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .legend-row {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.7rem;
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .content {
+      padding: var(--space-4);
+      display: grid;
+      gap: var(--space-4);
+      align-content: start;
+    }
+
+    .panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .room-header {
+      padding: var(--space-4);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+      border-bottom: 1px solid var(--color-divider);
+    }
+
+    .room-header h2 {
+      margin: 0;
+      font-size: var(--text-lg);
+      line-height: 1.1;
+    }
+
+    .room-header p {
+      margin: 0.3rem 0 0;
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    .room-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+    .canvas-wrap {
+      padding: var(--space-4);
+    }
+
+    .floor-plan {
+      position: relative;
+      min-height: 68dvh;
+      border-radius: calc(var(--radius-xl) - var(--space-2));
+      border: 1px dashed color-mix(in srgb, var(--color-border) 70%, var(--color-text-muted));
+      background:
+        linear-gradient(color-mix(in srgb, var(--color-surface-2) 75%, transparent) 1px, transparent 1px),
+        linear-gradient(90deg, color-mix(in srgb, var(--color-surface-2) 75%, transparent) 1px, transparent 1px),
+        var(--color-surface-2);
+      background-size: 24px 24px, 24px 24px, auto;
+      overflow: hidden;
+    }
+
+    .table-card {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-sm);
+      color: var(--color-text);
+      user-select: none;
+      touch-action: none;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition), background var(--transition);
+      padding: var(--space-2);
+    }
+
+    .table-card.round { border-radius: 999px; }
+    .table-card.square { border-radius: 18px; }
+    .table-card.rect { border-radius: 20px; }
+
+    .table-card.booked {
+      border-color: color-mix(in srgb, var(--color-warning) 35%, var(--color-border));
+      background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
+    }
+
+    .table-card.selected {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 20%, transparent), var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    .table-card .table-name {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .table-card .table-meta {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      line-height: 1;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .table-card .table-badge {
+      margin-top: 0.15rem;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-warning);
+      pointer-events: none;
+    }
+
+    .bottom-sheet,
+    .backdrop,
+    .toast {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+    }
+
+    .backdrop {
+      background: rgba(18, 17, 15, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+    }
+
+    .backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .sheet {
+      width: min(100%, 720px);
+      max-height: 88dvh;
+      overflow: auto;
+      background: var(--color-bg);
+      border-radius: 24px 24px 0 0;
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-md);
+      transform: translateY(100%);
+      transition: transform var(--transition);
+      pointer-events: auto;
+      padding: var(--space-3) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom));
+    }
+
+    .bottom-sheet.show .sheet { transform: translateY(0); }
+
+    .sheet-grabber {
+      width: 54px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--color-border);
+      margin: 0.2rem auto 1rem;
+    }
+
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .sheet-head h3 {
+      margin: 0;
+      font-size: var(--text-lg);
+      line-height: 1.1;
+    }
+
+    .sheet-head p {
+      margin: 0.3rem 0 0;
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .form-grid { display: grid; gap: var(--space-3); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+
+    .field { display: grid; gap: 0.4rem; }
+
+    .inline-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+    }
+
+    .muted-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3);
+    }
+
+    .booking-list {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .booking-item {
+      display: grid;
+      gap: 0.35rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      padding: var(--space-3);
+    }
+
+    .booking-item strong { font-size: var(--text-sm); }
+    .booking-item span { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+    .toolbar-edit {
+      display: none;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-2);
+    }
+
+    .toolbar-edit.show { display: grid; }
+
+    .hint {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      margin: 0;
+    }
+
+    .toast {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: var(--space-4);
+      pointer-events: none;
+    }
+
+    .toast-inner {
+      min-width: min(92vw, 420px);
+      background: var(--color-text);
+      color: var(--color-bg);
+      border-radius: var(--radius-full);
+      padding: 0.85rem 1rem;
+      font-size: var(--text-sm);
+      box-shadow: var(--shadow-md);
+      transform: translateY(140%);
+      transition: transform var(--transition);
+      text-align: center;
+    }
+
+    .toast.show .toast-inner { transform: translateY(0); }
+
+    .empty-state {
+      min-height: 200px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--color-text-muted);
+      padding: var(--space-6);
+    }
+
+    @media (min-width: 860px) {
+      .toolbar-inner {
+        grid-template-columns: 1.1fr auto auto;
+        align-items: end;
+      }
+      .zone-row { justify-content: center; }
+      .legend-row { justify-content: flex-end; }
+      .content {
+        grid-template-columns: minmax(0, 1fr) 320px;
+      }
+      .side-panel {
+        position: sticky;
+        top: calc(max(env(safe-area-inset-top), 0px) + var(--topbar-h) + var(--toolbar-h) + 16px);
+        align-self: start;
+      }
+      .floor-plan { min-height: 74dvh; }
+    }
+
+    @media (max-width: 620px) {
+      .topbar-inner { align-items: flex-start; }
+      .brand-copy h1 { font-size: 1.15rem; }
+      .two-col, .inline-actions { grid-template-columns: 1fr; }
+      .room-header { flex-direction: column; align-items: flex-start; }
+      .room-actions { width: 100%; }
+      .room-actions > * { flex: 1 1 calc(50% - 8px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Tavoli">
+              <rect x="4" y="5" width="16" height="10" rx="3"></rect>
+              <path d="M8 19v-4M16 19v-4"></path>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1>Gestione Tavoli</h1>
+            <p>App prenotazioni mobile per sala e dehor</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="themeToggle" aria-label="Cambia tema">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button class="chip-btn" id="editModeBtn">Modifica</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Controlli principali">
+      <div class="toolbar-inner">
+        <div class="date-wrap">
+          <label class="label" for="bookingDate">Giorno selezionato</label>
+          <input type="date" id="bookingDate" />
+        </div>
+
+        <div class="zone-row">
+          <div class="zone-tabs" role="tablist" aria-label="Selezione area">
+            <button class="zone-tab active" data-zone-tab="sala" role="tab" aria-selected="true">Sala</button>
+            <button class="zone-tab" data-zone-tab="dehor" role="tab" aria-selected="false">Dehor</button>
+          </div>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-pill" style="color: var(--color-success);"><span class="legend-dot"></span>Libero</span>
+          <span class="legend-pill" style="color: var(--color-warning);"><span class="legend-dot"></span>Prenotato</span>
+          <span class="legend-pill" style="color: var(--color-danger);"><span class="legend-dot"></span>Occupato</span>
+        </div>
+      </div>
+    </section>
+
+    <main class="content">
+      <section class="panel">
+        <div class="room-header">
+          <div>
+            <h2 id="roomTitle">Sala</h2>
+            <p>Tocca un tavolo per inserire una prenotazione.</p>
+          </div>
+          <div class="room-actions">
+            <button class="primary-btn" id="addTableBtn">+ Tavolo</button>
+            <button class="secondary-btn" id="clearDayBtn">Svuota giorno</button>
+            <button class="secondary-btn" id="exportBtn">Esporta</button>
+            <button class="secondary-btn" id="importBtn">Importa</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <div id="floorPlan" class="floor-plan" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <aside class="panel side-panel">
+        <div class="room-header">
+          <div>
+            <h2>Pannello rapido</h2>
+            <p id="selectionText">Nessun tavolo selezionato.</p>
+          </div>
+        </div>
+        <div class="canvas-wrap" style="display:grid; gap:1rem;">
+          <div id="editToolbar" class="toolbar-edit">
+            <button class="secondary-btn" id="moveFrontBtn">Avanti</button>
+            <button class="secondary-btn" id="moveBackBtn">Indietro</button>
+            <button class="secondary-btn" id="editTableBtn">Modifica tavolo</button>
+            <button class="secondary-btn" id="duplicateTableBtn">Duplica</button>
+            <button class="danger-btn" id="deleteTableBtn">Elimina</button>
+          </div>
+
+          <div class="muted-card">
+            <p class="label">Selezione</p>
+            <p class="hint">In modalità modifica puoi cambiare forma, dimensioni, nome e posizione del tavolo trascinandolo sullo schema.</p>
+          </div>
+
+          <div>
+            <p class="label" style="margin-bottom:0.6rem;">Prenotazioni del giorno</p>
+            <div class="field" style="margin-bottom:0.75rem;">
+              <input id="searchInput" type="search" placeholder="Cerca cliente o tavolo" />
+            </div>
+            <div class="field" style="margin-bottom:0.75rem;">
+              <select id="statusFilter">
+                <option value="all">Tutti gli stati</option>
+                <option value="free">Solo liberi</option>
+                <option value="booked">Solo prenotati</option>
+                <option value="occupied">Solo occupati</option>
+              </select>
+            </div>
+            <div id="bookingList" class="booking-list"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="backdrop" class="backdrop"></div>
+
+  <div id="bookingSheet" class="bottom-sheet" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-head">
+        <div>
+          <h3 id="bookingTitle">Nuova prenotazione</h3>
+          <p id="bookingSubtitle">Inserisci i dati del tavolo selezionato.</p>
+        </div>
+        <button class="icon-btn" data-close="bookingSheet" aria-label="Chiudi prenotazione">✕</button>
+      </div>
+      <form id="bookingForm" class="form-grid">
+        <div class="field">
+          <label class="label" for="customerName">Nome</label>
+          <input id="customerName" name="customerName" type="text" placeholder="Es. Rossi" required />
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label class="label" for="guestCount">Numero persone</label>
+            <input id="guestCount" name="guestCount" type="number" min="1" max="30" value="2" required />
+          </div>
+          <div class="field">
+            <label class="label" for="bookingTime">Orario</label>
+            <input id="bookingTime" name="bookingTime" type="time" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="bookingNote">Altro opzionale</label>
+          <textarea id="bookingNote" name="bookingNote" placeholder="Note, telefono, allergie, preferenze..."></textarea>
+        </div>
+        <div class="field">
+          <label class="label" for="bookingStatus">Stato</label>
+          <select id="bookingStatus" name="bookingStatus">
+            <option value="prenotato">Prenotato</option>
+            <option value="occupato">Occupato</option>
+          </select>
+        </div>
+        <div class="inline-actions">
+          <button type="button" class="secondary-btn" data-close="bookingSheet">Annulla</button>
+          <button type="submit" class="primary-btn">Salva prenotazione</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="tableSheet" class="bottom-sheet" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tableTitle">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-head">
+        <div>
+          <h3 id="tableTitle">Aggiungi o modifica tavolo</h3>
+          <p>Configura nome, forma e dimensioni del tavolo.</p>
+        </div>
+        <button class="icon-btn" data-close="tableSheet" aria-label="Chiudi configurazione tavolo">✕</button>
+      </div>
+      <form id="tableForm" class="form-grid">
+        <input type="hidden" id="tableId" />
+        <div class="field">
+          <label class="label" for="tableName">Nome tavolo</label>
+          <input id="tableName" type="text" placeholder="Es. T1" required />
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label class="label" for="tableShape">Forma</label>
+            <select id="tableShape">
+              <option value="round">Rotondo</option>
+              <option value="square">Quadrato</option>
+              <option value="rect">Rettangolare</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="tableSeats">Coperti max</label>
+            <input id="tableSeats" type="number" min="1" max="20" value="4" required />
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label class="label" for="tableWidth">Larghezza</label>
+            <input id="tableWidth" type="number" min="70" max="220" value="92" required />
+          </div>
+          <div class="field">
+            <label class="label" for="tableHeight">Altezza</label>
+            <input id="tableHeight" type="number" min="70" max="220" value="92" required />
+          </div>
+        </div>
+        <p class="hint">Dopo il salvataggio puoi trascinare il tavolo nella posizione desiderata.</p>
+        <div class="inline-actions">
+          <button type="button" class="secondary-btn" data-close="tableSheet">Annulla</button>
+          <button type="submit" class="primary-btn">Salva tavolo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite">
+    <div class="toast-inner" id="toastText"></div>
+  </div>
+
+  <script>
+    const appState = {
+      currentZone: 'sala',
+      editMode: false,
+      selectedTableId: null,
+      draggedTableId: null,
+      theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+      dates: {},
+      zones: {
+        sala: [
+          { id: crypto.randomUUID(), name: 'T1', shape: 'round', width: 92, height: 92, seats: 4, x: 24, y: 24, z: 1 },
+          { id: crypto.randomUUID(), name: 'T2', shape: 'square', width: 96, height: 96, seats: 4, x: 144, y: 32, z: 2 },
+          { id: crypto.randomUUID(), name: 'T3', shape: 'rect', width: 132, height: 86, seats: 6, x: 44, y: 164, z: 3 },
+          { id: crypto.randomUUID(), name: 'T4', shape: 'round', width: 102, height: 102, seats: 5, x: 210, y: 168, z: 4 }
+        ],
+        dehor: [
+          { id: crypto.randomUUID(), name: 'D1', shape: 'round', width: 92, height: 92, seats: 4, x: 34, y: 34, z: 1 },
+          { id: crypto.randomUUID(), name: 'D2', shape: 'rect', width: 140, height: 80, seats: 6, x: 160, y: 48, z: 2 },
+          { id: crypto.randomUUID(), name: 'D3', shape: 'square', width: 94, height: 94, seats: 4, x: 96, y: 180, z: 3 }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'gestione-tavoli-prenotazioni-v1';
+
+    function saveState() {
+      const payload = {
+        currentZone: appState.currentZone,
+        theme: appState.theme,
+        dates: appState.dates,
+        zones: appState.zones
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const saved = JSON.parse(raw);
+        if (saved.currentZone) appState.currentZone = saved.currentZone;
+        if (saved.theme) appState.theme = saved.theme;
+        if (saved.dates) appState.dates = saved.dates;
+        if (saved.zones) appState.zones = saved.zones;
+      } catch (e) {}
+    }
+
+    const floorPlan = document.getElementById('floorPlan');
+    const bookingDate = document.getElementById('bookingDate');
+    const roomTitle = document.getElementById('roomTitle');
+    const selectionText = document.getElementById('selectionText');
+    const bookingList = document.getElementById('bookingList');
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const editToolbar = document.getElementById('editToolbar');
+    const duplicateTableBtn = document.getElementById('duplicateTableBtn');
+    const themeToggle = document.getElementById('themeToggle');
+    const editModeBtn = document.getElementById('editModeBtn');
+    const bookingSheet = document.getElementById('bookingSheet');
+    const tableSheet = document.getElementById('tableSheet');
+    const backdrop = document.getElementById('backdrop');
+    const bookingForm = document.getElementById('bookingForm');
+    const tableForm = document.getElementById('tableForm');
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+
+    function todayISO() {
+      const now = new Date();
+      const tz = now.getTimezoneOffset() * 60000;
+      return new Date(now - tz).toISOString().slice(0, 10);
+    }
+
+    loadState();
+    bookingDate.value = todayISO();
+    document.documentElement.setAttribute('data-theme', appState.theme);
+    updateThemeIcon();
+
+    function updateThemeIcon() {
+      themeToggle.innerHTML = appState.theme === 'dark'
+        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+        : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    }
+
+    function getTables() {
+      return appState.zones[appState.currentZone];
+    }
+
+    function getDayBookings() {
+      const date = bookingDate.value;
+      if (!appState.dates[date]) appState.dates[date] = { sala: {}, dehor: {} };
+      return appState.dates[date][appState.currentZone];
+    }
+
+    function getTableById(id) {
+      return getTables().find(t => t.id === id);
+    }
+
+    function getBookingByTable(id) {
+      return getDayBookings()[id] || null;
+    }
+
+    function showToast(text) {
+      toastText.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function openSheet(sheet) {
+      backdrop.classList.add('show');
+      sheet.classList.add('show');
+      sheet.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSheet(sheet) {
+      sheet.classList.remove('show');
+      sheet.setAttribute('aria-hidden', 'true');
+      if (![bookingSheet, tableSheet].some(el => el.classList.contains('show'))) {
+        backdrop.classList.remove('show');
+      }
+    }
+
+    function renderZoneTabs() {
+      document.querySelectorAll('[data-zone-tab]').forEach(btn => {
+        const isActive = btn.dataset.zoneTab === appState.currentZone;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
+      roomTitle.textContent = appState.currentZone === 'sala' ? 'Sala' : 'Dehor';
+    }
+
+    function renderSelectionInfo() {
+      const table = getTableById(appState.selectedTableId);
+      if (!table) {
+        selectionText.textContent = 'Nessun tavolo selezionato.';
+      } else {
+        const booking = getBookingByTable(table.id);
+        selectionText.textContent = booking
+          ? `${table.name} · ${booking.name} · ${booking.guests} persone`
+          : `${table.name} · ${table.seats} coperti max`;
+      }
+      editToolbar.classList.toggle('show', appState.editMode && !!table);
+      editModeBtn.textContent = appState.editMode ? 'Fine modifica' : 'Modifica';
+      editModeBtn.classList.toggle('primary-btn', appState.editMode);
+      editModeBtn.classList.toggle('chip-btn', !appState.editMode);
+    }
+
+    function renderBookingsList() {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      const filter = statusFilter.value;
+      const bookings = Object.entries(getDayBookings())
+        .map(([tableId, booking]) => ({ table: getTableById(tableId), booking }))
+        .filter(item => item.table)
+        .sort((a, b) => (a.booking.time || '99:99').localeCompare(b.booking.time || '99:99'));
+
+      const visible = bookings.filter(({ table, booking }) => {
+        const isBooked = !!booking;
+        const isOccupied = booking?.status === 'occupato';
+        if (filter === 'free' && isBooked) return false;
+        if (filter === 'booked' && !isBooked) return false;
+        if (filter === 'occupied' && !isOccupied) return false;
+        const hay = `${table.name} ${booking?.name || ''} ${booking?.note || ''}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+
+      if (!visible.length) {
+        bookingList.innerHTML = '<div class="empty-state">Nessuna prenotazione per il giorno selezionato.</div>';
+        return;
+      }
+
+      bookingList.innerHTML = visible.map(({ table, booking }) => `
+        <article class="booking-item">
+          <strong>${table.name} · ${booking.name}</strong>
+          <span>${booking.guests} persone${booking.time ? ` · ${booking.time}` : ''}</span>
+          <span>${booking.note ? booking.note : 'Nessuna nota aggiuntiva'}</span>
+          <span>Stato: ${booking.status || 'prenotato'}</span>
+        </article>
+      `).join('');
+    }
+
+    function clampPosition(table) {
+      const maxX = Math.max(0, floorPlan.clientWidth - table.width);
+      const maxY = Math.max(0, floorPlan.clientHeight - table.height);
+      table.x = Math.min(Math.max(0, table.x), maxX);
+      table.y = Math.min(Math.max(0, table.y), maxY);
+    }
+
+    function renderTables() {
+      floorPlan.innerHTML = '';
+      const tables = [...getTables()].sort((a, b) => a.z - b.z);
+
+      tables.forEach(table => {
+        clampPosition(table);
+        const booking = getBookingByTable(table.id);
+        const button = document.createElement('button');
+        button.className = `table-card ${table.shape} ${booking ? 'booked' : ''} ${appState.selectedTableId === table.id ? 'selected' : ''}`;
+        button.style.left = `${table.x}px`;
+        button.style.top = `${table.y}px`;
+        button.style.width = `${table.width}px`;
+        button.style.height = `${table.height}px`;
+        button.style.zIndex = table.z;
+        button.dataset.id = table.id;
+        button.setAttribute('aria-label', `${table.name}, ${table.seats} coperti${booking ? ', prenotato' : ', libero'}`);
+        button.innerHTML = `
+          <span class="table-name">${table.name}</span>
+          <span class="table-meta">${table.seats} coperti</span>
+          ${booking ? `<span class="table-badge">${booking.name}${booking.status ? ' · ' + booking.status : ''}</span>` : ''}
+        `;
+
+        button.addEventListener('click', () => {
+          appState.selectedTableId = table.id;
+          renderAll();
+          if (appState.editMode) {
+            openTableEditor(table.id);
+          } else {
+            openBookingEditor(table.id);
+          }
+        });
+
+        button.addEventListener('pointerdown', event => {
+          if (!appState.editMode) return;
+          appState.draggedTableId = table.id;
+          button.setPointerCapture(event.pointerId);
+          const startX = event.clientX;
+          const startY = event.clientY;
+          const originX = table.x;
+          const originY = table.y;
+
+          const onMove = moveEvent => {
+            if (appState.draggedTableId !== table.id) return;
+            const dx = moveEvent.clientX - startX;
+            const dy = moveEvent.clientY - startY;
+            table.x = originX + dx;
+            table.y = originY + dy;
+            clampPosition(table);
+            button.style.left = `${table.x}px`;
+            button.style.top = `${table.y}px`;
+          };
+
+          const onUp = () => {
+            appState.draggedTableId = null;
+            button.removeEventListener('pointermove', onMove);
+            button.removeEventListener('pointerup', onUp);
+            button.removeEventListener('pointercancel', onUp);
+            renderAll();
+            saveState();
+          };
+
+          button.addEventListener('pointermove', onMove);
+          button.addEventListener('pointerup', onUp);
+          button.addEventListener('pointercancel', onUp);
+        });
+
+        floorPlan.appendChild(button);
+      });
+    }
+
+    function renderAll() {
+      renderZoneTabs();
+      renderTables();
+      renderSelectionInfo();
+      renderBookingsList();
+    }
+
+    function openBookingEditor(tableId) {
+      const table = getTableById(tableId);
+      const booking = getBookingByTable(tableId);
+      document.getElementById('bookingTitle').textContent = booking ? 'Modifica prenotazione' : 'Nuova prenotazione';
+      document.getElementById('bookingSubtitle').textContent = `${table.name} · ${bookingDate.value} · ${appState.currentZone}`;
+      bookingForm.dataset.tableId = tableId;
+      bookingForm.customerName.value = booking?.name || '';
+      bookingForm.guestCount.value = booking?.guests || Math.min(table.seats, 2);
+      bookingForm.bookingTime.value = booking?.time || '';
+      bookingForm.bookingNote.value = booking?.note || '';
+      document.getElementById('bookingStatus').value = booking?.status || 'prenotato';
+      openSheet(bookingSheet);
+    }
+
+    function openTableEditor(tableId = null) {
+      const table = tableId ? getTableById(tableId) : null;
+      document.getElementById('tableTitle').textContent = table ? 'Modifica tavolo' : 'Aggiungi tavolo';
+      document.getElementById('tableId').value = table?.id || '';
+      document.getElementById('tableName').value = table?.name || generateTableName();
+      document.getElementById('tableShape').value = table?.shape || 'round';
+      document.getElementById('tableSeats').value = table?.seats || 4;
+      document.getElementById('tableWidth').value = table?.width || 92;
+      document.getElementById('tableHeight').value = table?.height || 92;
+      openSheet(tableSheet);
+    }
+
+    function generateTableName() {
+      const prefix = appState.currentZone === 'sala' ? 'T' : 'D';
+      const tables = getTables();
+      let n = 1;
+      while (tables.some(t => t.name === `${prefix}${n}`)) n += 1;
+      return `${prefix}${n}`;
+    }
+
+    document.querySelectorAll('[data-zone-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState.currentZone = btn.dataset.zoneTab;
+        appState.selectedTableId = null;
+        renderAll();
+        saveState();
+      });
+    });
+
+    themeToggle.addEventListener('click', () => {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', appState.theme);
+      updateThemeIcon();
+      saveState();
+    });
+
+    editModeBtn.addEventListener('click', () => {
+      appState.editMode = !appState.editMode;
+      renderSelectionInfo();
+      showToast(appState.editMode ? 'Modalità modifica attiva' : 'Modalità modifica disattivata');
+    });
+
+    bookingDate.addEventListener('change', () => {
+      appState.selectedTableId = null;
+      renderAll();
+      saveState();
+    });
+
+    document.getElementById('addTableBtn').addEventListener('click', () => {
+      appState.editMode = true;
+      renderSelectionInfo();
+      openTableEditor();
+    });
+
+    document.getElementById('clearDayBtn').addEventListener('click', () => {
+      const dayData = getDayBookings();
+      Object.keys(dayData).forEach(key => delete dayData[key]);
+      renderAll();
+      saveState();
+      showToast('Prenotazioni del giorno rimosse');
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const data = JSON.stringify({
+        currentZone: appState.currentZone,
+        theme: appState.theme,
+        dates: appState.dates,
+        zones: appState.zones
+      }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'backup-prenotazioni-tavoli.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById('importBtn').addEventListener('click', () => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'application/json';
+      input.onchange = async () => {
+        const file = input.files[0];
+        if (!file) return;
+        const text = await file.text();
+        try {
+          const data = JSON.parse(text);
+          if (data.zones) appState.zones = data.zones;
+          if (data.dates) appState.dates = data.dates;
+          if (data.currentZone) appState.currentZone = data.currentZone;
+          if (data.theme) appState.theme = data.theme;
+          document.documentElement.setAttribute('data-theme', appState.theme);
+          updateThemeIcon();
+          renderAll();
+          saveState();
+          showToast('Backup importato');
+        } catch (e) {
+          showToast('File non valido');
+        }
+      };
+      input.click();
+    });
+
+    bookingForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const tableId = bookingForm.dataset.tableId;
+      const prev = getDayBookings()[tableId];
+      getDayBookings()[tableId] = {
+        name: bookingForm.customerName.value.trim(),
+        guests: Number(bookingForm.guestCount.value),
+        time: bookingForm.bookingTime.value,
+        note: bookingForm.bookingNote.value.trim(),
+        status: document.getElementById('bookingStatus').value || prev?.status || 'prenotato'
+      };
+      closeSheet(bookingSheet);
+      renderAll();
+      saveState();
+      showToast('Prenotazione salvata');
+    });
+
+    tableForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const id = document.getElementById('tableId').value;
+      const data = {
+        name: document.getElementById('tableName').value.trim(),
+        shape: document.getElementById('tableShape').value,
+        seats: Number(document.getElementById('tableSeats').value),
+        width: Number(document.getElementById('tableWidth').value),
+        height: Number(document.getElementById('tableHeight').value)
+      };
+
+      if (id) {
+        const table = getTableById(id);
+        Object.assign(table, data);
+        clampPosition(table);
+        appState.selectedTableId = id;
+        showToast('Tavolo aggiornato');
+      } else {
+        const table = {
+          id: crypto.randomUUID(),
+          ...data,
+          x: 36,
+          y: 36,
+          z: getTables().length + 1
+        };
+        getTables().push(table);
+        appState.selectedTableId = table.id;
+        showToast('Nuovo tavolo aggiunto');
+      }
+
+      closeSheet(tableSheet);
+      renderAll();
+      saveState();
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeSheet(document.getElementById(btn.dataset.close)));
+    });
+
+    backdrop.addEventListener('click', () => {
+      closeSheet(bookingSheet);
+      closeSheet(tableSheet);
+    });
+
+    document.getElementById('deleteTableBtn').addEventListener('click', () => {
+      if (!appState.selectedTableId) return;
+      const tables = getTables();
+      const index = tables.findIndex(t => t.id === appState.selectedTableId);
+      if (index === -1) return;
+      delete getDayBookings()[appState.selectedTableId];
+      tables.splice(index, 1);
+      appState.selectedTableId = null;
+      renderAll();
+      saveState();
+      showToast('Tavolo eliminato');
+    });
+
+    document.getElementById('editTableBtn').addEventListener('click', () => {
+      if (!appState.selectedTableId) return;
+      openTableEditor(appState.selectedTableId);
+    });
+
+    duplicateTableBtn.addEventListener('click', () => {
+      const table = getTableById(appState.selectedTableId);
+      if (!table) return;
+      const copy = { ...table, id: crypto.randomUUID(), name: `${table.name} Copy`, x: table.x + 24, y: table.y + 24, z: getTables().length + 1 };
+      getTables().push(copy);
+      appState.selectedTableId = copy.id;
+      renderAll();
+      saveState();
+      showToast('Tavolo duplicato');
+    });
+
+    document.getElementById('moveFrontBtn').addEventListener('click', () => {
+      const table = getTableById(appState.selectedTableId);
+      if (!table) return;
+      table.z += 1;
+      renderAll();
+      saveState();
+    });
+
+    document.getElementById('moveBackBtn').addEventListener('click', () => {
+      const table = getTableById(appState.selectedTableId);
+      if (!table) return;
+      table.z = Math.max(1, table.z - 1);
+      renderAll();
+      saveState();
+    });
+
+    searchInput.addEventListener('input', renderBookingsList);
+    statusFilter.addEventListener('change', renderBookingsList);
+
+    window.addEventListener('resize', renderTables);
+    renderAll();
+  </script>
+</body>
+</html>
